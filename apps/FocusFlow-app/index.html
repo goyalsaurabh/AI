@@ -2264,34 +2264,78 @@
             </table></div></div>`;
         }
 
-        function renderAnalysis() {
-            const box = document.getElementById('tradeAnalysisWrap');
-            // only finished trades: No Trade entries and open positions have no return yet
-            const done = trades.filter(t => isTrade(t) && (has(t.exitPrice) || t.outcome || Number(t.pnl)));
-            if (!done.length) return box.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Save trades with an exit price to see the analysis.</p>';
+        let analysisMode = 'compare';
+        function setAnalysisMode(m) { analysisMode = m; renderAnalysis(); }
+        // No Trade entries carry their would-be result in noTradePnl
+        function finishedEntries(wantTrade) {
+            return trades.filter(t => isTrade(t) === wantTrade).map(t => {
+                if (wantTrade) return has(t.exitPrice) || t.outcome || Number(t.pnl) ? t : null;
+                if (!has(t.exitPrice) && !Number(t.noTradePnl)) return null;
+                const v = has(t.points) ? t.points : Number(t.noTradePnl);
+                return { ...t, pnl: Number(t.noTradePnl) || 0, outcome: v > 0 ? 'Win' : v < 0 ? 'Loss' : 'Breakeven' };
+            }).filter(Boolean);
+        }
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayOf = t => { const [y, m, d] = t.date.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+        const weekdayRows = list => [1, 2, 3, 4, 5, 6, 0].map(i => {
+            const items = list.filter(t => dayOf(t) === i);
+            return { name: dayNames[i], i, items, ...summarise(items) };
+        }).filter(d => d.n || (d.i >= 1 && d.i <= 5));
+        const box2 = (label, value) => `<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"><div class="text-[11px] uppercase font-semibold text-slate-500">${label}</div>${value}</div>`;
 
+        function compareTable(title, first, names, taken, skipped, keyOf) {
+            const cells = list => {
+                const s = summarise(list);
+                return `<td class="px-2 py-2 text-right whitespace-nowrap">${s.n || '–'}</td><td class="px-2 py-2 text-right whitespace-nowrap">${s.n ? s.win + '%' : '–'}</td><td class="px-2 py-2 text-right whitespace-nowrap">${s.n ? money(s.pnl) : '–'}</td>`;
+            };
+            const th = x => `<th class="px-2 py-1 text-right whitespace-nowrap">${x}</th>`;
+            const sub = ['Count', 'Win %', 'P&L'].map(th).join('');
+            return `<div><h3 class="text-sm font-bold mb-2">${title}</h3><div class="overflow-x-auto"><table class="w-full text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500"><tr><th rowspan="2" class="px-2 py-1 text-left">${first}</th><th colspan="3" class="px-2 py-1">Trade</th><th colspan="3" class="px-2 py-1">No Trade (what if)</th></tr><tr>${sub}${sub}</tr></thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${names.map(n => `<tr><td class="px-2 py-2 font-semibold">${escapeHtml(n)}</td>${cells(taken.filter(t => keyOf(t) === n))}${cells(skipped.filter(t => keyOf(t) === n))}</tr>`).join('')}</tbody>
+            </table></div></div>`;
+        }
+
+        function compareView() {
+            const taken = finishedEntries(true), skipped = finishedEntries(false);
+            if (!taken.length && !skipped.length) return '<p class="text-xs text-slate-500 text-center py-8">Save entries with an exit price to see the analysis.</p>';
+            const sum = list => list.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+            const missed = sum(skipped.filter(t => t.pnl > 0)), avoided = -sum(skipped.filter(t => t.pnl < 0));
+            const combos = [...new Set([...taken, ...skipped].map(comboOf))];
+            const days = weekdayRows([...taken, ...skipped]).map(d => d.name);
+            return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    ${box2('Trade P&L (real)', money(sum(taken)))}
+                    ${box2('Missed profit by not trading', `<span class="font-bold">${formatINR(missed)}</span>`)}
+                    ${box2('Loss avoided by not trading', `<span class="font-bold">${formatINR(avoided)}</span>`)}
+                </div>`
+                + compareTable('Combination: Trade vs No Trade', 'Combination', combos, taken, skipped, comboOf)
+                + compareTable('Day wise: Trade vs No Trade', 'Day', days, taken, skipped, t => dayNames[dayOf(t)]);
+        }
+
+        function detailView(wantTrade) {
+            const done = finishedEntries(wantTrade);
+            const kind = wantTrade ? 'trade' : 'No Trade entry';
+            if (!done.length) return `<p class="text-xs text-slate-500 text-center py-8">No finished ${kind} yet. Save one with an exit price.</p>`;
             const combos = groupBy(done, t => [comboOf(t)]);
             const singles = groupBy(done, t => t.strategies || []);
-            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            const dayOf = t => { const [y, m, d] = t.date.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
-            const days = [1, 2, 3, 4, 5, 6, 0].map(i => {
-                const items = done.filter(t => dayOf(t) === i);
-                return { name: dayNames[i], i, items, ...summarise(items) };
-            }).filter(d => d.n || (d.i >= 1 && d.i <= 5));
-            const best = combos[0];
+            const days = weekdayRows(done);
             const bestDay = days.filter(d => d.n).sort((a, b) => b.pnl - a.pnl)[0];
-            const card = (label, x) => `<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40">
-                <div class="text-[11px] uppercase font-semibold text-slate-500">${x.pnl > 0 ? 'Best ' + label : 'Least loss: ' + label}</div>
-                <div class="text-sm font-extrabold">${escapeHtml(x.name)}</div>
-                <div class="text-xs">${money(x.pnl)} from ${x.n} trade${x.n === 1 ? '' : 's'}</div></div>`;
-
-            box.innerHTML =
-                `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('combination', best)}${card('day', bestDay)}</div>`
-                + (done.length < 30 ? `<p class="text-xs text-amber-600">Only ${done.length} finished trade${done.length === 1 ? '' : 's'} so far. Treat these rankings as early hints.</p>` : '')
+            const card = (label, x) => box2(x.pnl > 0 ? 'Best ' + label : 'Least loss: ' + label,
+                `<div class="text-sm font-extrabold">${escapeHtml(x.name)}</div><div class="text-xs">${money(x.pnl)} from ${x.n}</div>`);
+            return (wantTrade ? '' : '<p class="text-xs text-slate-500">What these setups would have made if you had taken them. Not real money.</p>')
+                + `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('combination', combos[0])}${card('day', bestDay)}</div>`
+                + (done.length < 30 ? `<p class="text-xs text-amber-600">Only ${done.length} finished so far. Treat these rankings as early hints.</p>` : '')
                 + analysisTable('Strategy combinations (exact ticks)', 'Combination', combos)
                 + (singles.length ? analysisTable('Each strategy (in any combination)', 'Strategy', singles) : '')
                 + analysisTable('Day wise', 'Day', days, '<th class="px-2 py-2 text-left">Best combination that day</th>',
                     d => `<td class="px-2 py-2 whitespace-nowrap">${d.n ? escapeHtml(groupBy(d.items, t => [comboOf(t)])[0].name) : '–'}</td>`);
+        }
+
+        function renderAnalysis() {
+            const tabs = [['compare', 'Compare'], ['trade', 'Trade'], ['notrade', 'No Trade']].map(([m, label]) =>
+                `<button onclick="setAnalysisMode('${m}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg ${analysisMode === m ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${label}</button>`).join('');
+            document.getElementById('tradeAnalysisWrap').innerHTML = `<div class="flex gap-2">${tabs}</div>`
+                + (analysisMode === 'compare' ? compareView() : detailView(analysisMode === 'trade'));
         }
 
         function exportTradesCSV() {
