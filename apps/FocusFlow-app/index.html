@@ -385,6 +385,118 @@
         <!-- ==================== TRADER'S DIARY VIEW (PRO JOURNAL) ==================== -->
         <div id="traderViewSection" class="hidden space-y-6">
 
+            <!-- Trade Log Card: Table | Daily Breakdown | Calendar -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="book-open" class="w-4 h-4 text-indigo-500"></i>
+                            Journal Log
+                        </h2>
+                        <div class="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                            <button onclick="setTraderViewMode('entries')" id="traderViewEntriesBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Table</button>
+                            <button onclick="setTraderViewMode('daily')" id="traderViewDailyBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Daily</button>
+                            <button onclick="setTraderViewMode('calendar')" id="traderViewCalendarBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Calendar</button>
+                            <button onclick="setTraderViewMode('learnings')" id="traderViewLearningsBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Learnings</button>
+<button onclick="setTraderViewMode('analysis')" id="traderViewAnalysisBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Analysis</button>
+                        </div>
+                    </div>
+
+                    <div id="tradeLogFiltersBar" class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="tradeSearchInput" oninput="renderTradeTable()" placeholder="Search ticker/notes..."
+                                class="pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <select id="tradeOutcomeFilter" onchange="renderTradeTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                            <option value="All">All Outcomes</option>
+                            <option value="Win">Win</option>
+                            <option value="Loss">Loss</option>
+                            <option value="Breakeven">Breakeven</option>
+                        </select>
+                        <select id="tradeSetupFilter" onchange="renderTradeTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                            <option value="All">All Setups</option>
+                            <option value="Followed">Followed Both</option>
+                            <option value="Violated">Violated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 1. Entries Table -->
+                <div id="tradeEntriesTableWrap" class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                                <th class="px-4 py-3">Date / Time / Ticker</th>
+                                <th class="px-4 py-3 text-center">Direction</th>
+                                <th class="px-4 py-3 text-center">R:R</th>
+                                <th class="px-4 py-3 text-right">P&L (₹)</th>
+                                <th class="px-4 py-3 text-center">Setup (E/X)</th>
+                                <th class="px-4 py-3 text-center">Outcome</th>
+                                <th class="px-4 py-3">Learning & Mindset</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tradeTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- 2. Daily Breakdown Table -->
+                <div id="tradeDailyTableWrap" class="hidden overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3 text-center">Trades</th>
+                                <th class="px-4 py-3 text-right">Day P&L</th>
+                                <th class="px-4 py-3 text-center">Limit Status</th>
+                                <th class="px-4 py-3 text-center">W / L / BE</th>
+                                <th class="px-4 py-3 text-center">Adherence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tradeDailyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- 3. Monthly Calendar View -->
+                <div id="tradeCalendarWrap" class="hidden p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white"></h3>
+                        <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                    <div id="calendarDayDetail" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4"></div>
+                </div>
+
+                <div id="tradeAnalysisWrap" class="hidden p-4 sm:p-5 space-y-5"></div>
+
+                <!-- 4. All Learnings Hub View -->
+                <div id="tradeLearningsWrap" class="hidden p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                                All Trading Learnings & Key Notes
+                            </h3>
+                            <p id="learningsCountLabel" class="text-xs text-slate-500 dark:text-slate-400">0 learning points collected</p>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="learningsSearchInput" oninput="renderLearningsHub()" placeholder="Search learnings..."
+                                class="w-full sm:w-56 pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <div id="learningsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
             <!-- Pro KPI Cards -->
             <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -447,90 +559,43 @@
                     </div>
 
                     <form id="tradeForm" class="space-y-3.5">
-                        <input type="hidden" id="tradeEditId">
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
-                                <input type="date" id="tradeDateInput" onchange="autoPopulateTradeCount()" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Setup Time</label>
-                                <input type="time" id="tradeTimeInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Entry Type</label>
-                                <select id="tradeEntryTypeInput" onchange="autoPopulateTradeCount()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="Trade" selected>Trade</option>
-                                    <option value="No Trade">No Trade</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Instrument</label>
-                                <input type="text" id="tradeInstrumentInput" required placeholder="NIFTY, BTC/USD" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Direction</label>
-                                <select id="tradeDirectionInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="Long">Long</option>
-                                    <option value="Short">Short</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Strategy</label>
-                                <input type="text" id="tradeStrategyInput" placeholder="ORB / Pullback" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">No. Trades</label>
-                                <input type="number" id="tradeCountInput" min="1" value="1" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">R:R</label>
-                                <input type="text" id="tradeRRInput" placeholder="e.g. 1:2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">P&L (₹)</label>
-                                <input type="number" id="tradePnlInput" step="0.01" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Outcome</label>
-                                <select id="tradeOutcomeInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="">-- Select --</option>
-                                    <option value="Win">Win</option>
-                                    <option value="Loss">Loss</option>
-                                    <option value="Breakeven">Breakeven</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
-                                <span class="text-xs font-medium">Is Setup Trade? (Entry)</span>
-                                <input type="checkbox" id="tradeSetupEntryInput" checked class="w-4 h-4 accent-indigo-600">
-                            </label>
-                            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
-                                <span class="text-xs font-medium">Is Setup Exit? (Exit)</span>
-                                <input type="checkbox" id="tradeSetupExitInput" class="w-4 h-4 accent-indigo-600">
-                            </label>
-                            <select id="tradeEmotionInput" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <option value="Calm">Mindset: Calm</option>
-                                <option value="Confident">Mindset: Confident</option>
-                                <option value="FOMO">Mindset: FOMO</option>
-                                <option value="Revenge">Mindset: Revenge</option>
-                                <option value="Anxious">Mindset: Anxious</option>
-                            </select>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <textarea id="tradeLearningInput" rows="2" placeholder="Learning / Key takeaways from this trade..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
-                            <button type="submit" id="tradeSubmitBtn" class="sm:self-end flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm transition shadow-sm">
-                                <i data-lucide="save" class="w-4 h-4"></i>
-                                <span>Save Trade</span>
-                            </button>
-                        </div>
-                    </form>
+<input type="hidden" id="tradeEditId">
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label><input type="date" id="tradeDateInput"  required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Time</label><input type="time" id="tradeTimeInput"  oninput="timeTouched = true" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Instrument</label><input type="text" id="tradeInstrumentInput"  required list="instrumentList" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><datalist id="instrumentList"><option value="NIFTY"><option value="SENSEX"></datalist></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Trade or not</label><select id="tradeEntryTypeInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="Trade">Trade</option><option value="No Trade">No Trade</option></select></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Instrument price at</label><input type="number" id="tradePriceInput" step="any"  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Direction</label><select id="tradeDirectionInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="Long">Long</option><option value="Short">Short</option></select></div>
+</div>
+<div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Strategy</span><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="strategySupertrend" name="tradeStrategy" value="Supertrend" class="w-4 h-4 accent-indigo-600">Supertrend</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="strategyEMA" name="tradeStrategy" value="EMA" class="w-4 h-4 accent-indigo-600">EMA</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="strategyVWAP" name="tradeStrategy" value="VWAP" class="w-4 h-4 accent-indigo-600">VWAP</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="strategyisCandle" name="tradeStrategy" value="isCandle" class="w-4 h-4 accent-indigo-600">isCandle</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="strategyisRSI" name="tradeStrategy" value="isRSI" class="w-4 h-4 accent-indigo-600">isRSI</label>
+</div></div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Entry</label><input type="number" id="tradeEntryPriceInput" step="any"  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">SL</label><input type="number" id="tradeSlInput" step="any"  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">SL points (auto)</label><output id="tradeSlPointsOut" class="block w-full px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-sm font-bold">–</output></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Exit at</label><input type="number" id="tradeExitPriceInput" step="any"  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Max value</label><input type="number" id="tradeMaxInput" step="any"  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Risk : Reward (auto)</label><output id="tradeResultROut" class="block w-full px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-sm font-bold">–</output></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">No. of lots</label><input type="number" id="tradeLotsInput" min="1" step="1" value="1" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><p id="tradeQtyNote" class="text-[11px] text-slate-500 mt-1"></p></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1"><span id="tradePnlLabel">P&amp;L ₹</span></label><input type="number" id="tradePnlInput" step="any"  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="tradeSetupEntryInput" checked class="w-4 h-4 accent-indigo-600">Is setup entry</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium"><input type="checkbox" id="tradeSetupExitInput"  class="w-4 h-4 accent-indigo-600">Is setup exit</label>
+<select id="tradeEmotionInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="Calm">Mindset: Calm</option><option value="Confident">Mindset: Confident</option><option value="FOMO">Mindset: FOMO</option><option value="Revenge">Mindset: Revenge</option><option value="Anxious">Mindset: Anxious</option></select></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Outcome</label><select id="tradeOutcomeInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="">Auto from exit</option><option value="Win">Win</option><option value="Loss">Loss</option><option value="Breakeven">Breakeven</option></select></div>
+<div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Learning</label><textarea id="tradeLearningInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea></div>
+<div class="grid grid-cols-2 gap-3">
+<button type="submit" id="tradeSubmitBtn" class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm"><i data-lucide="save" class="w-4 h-4"></i><span>Save</span></button>
+<button type="button" onclick="newTradeEntry()" class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl border-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold text-sm"><i data-lucide="plus" class="w-4 h-4"></i><span>New Entry</span></button>
+</div>
+</form>
                 </div>
 
                 <!-- Outcome Breakdown Doughnut -->
@@ -579,115 +644,6 @@
                 </div>
             </div>
 
-            <!-- Trade Log Card: Table | Daily Breakdown | Calendar -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <i data-lucide="book-open" class="w-4 h-4 text-indigo-500"></i>
-                            Journal Log
-                        </h2>
-                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                            <button onclick="setTraderViewMode('entries')" id="traderViewEntriesBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Table</button>
-                            <button onclick="setTraderViewMode('daily')" id="traderViewDailyBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Daily</button>
-                            <button onclick="setTraderViewMode('calendar')" id="traderViewCalendarBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Calendar</button>
-                            <button onclick="setTraderViewMode('learnings')" id="traderViewLearningsBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg transition">Learnings</button>
-                        </div>
-                    </div>
-
-                    <div id="tradeLogFiltersBar" class="flex flex-wrap items-center gap-2">
-                        <div class="relative">
-                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="tradeSearchInput" oninput="renderTradeTable()" placeholder="Search ticker/notes..."
-                                class="pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <select id="tradeOutcomeFilter" onchange="renderTradeTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
-                            <option value="All">All Outcomes</option>
-                            <option value="Win">Win</option>
-                            <option value="Loss">Loss</option>
-                            <option value="Breakeven">Breakeven</option>
-                        </select>
-                        <select id="tradeSetupFilter" onchange="renderTradeTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
-                            <option value="All">All Setups</option>
-                            <option value="Followed">Followed Both</option>
-                            <option value="Violated">Violated</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 1. Entries Table -->
-                <div id="tradeEntriesTableWrap" class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
-                                <th class="px-4 py-3">Date / Time / Ticker</th>
-                                <th class="px-4 py-3 text-center">Dir / Qty</th>
-                                <th class="px-4 py-3 text-center">R:R</th>
-                                <th class="px-4 py-3 text-right">P&L (₹)</th>
-                                <th class="px-4 py-3 text-center">Setup (E/X)</th>
-                                <th class="px-4 py-3 text-center">Outcome</th>
-                                <th class="px-4 py-3">Learning & Mindset</th>
-                                <th class="px-4 py-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tradeTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
-                    </table>
-                </div>
-
-                <!-- 2. Daily Breakdown Table -->
-                <div id="tradeDailyTableWrap" class="hidden overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
-                                <th class="px-4 py-3">Date</th>
-                                <th class="px-4 py-3 text-center">Trades</th>
-                                <th class="px-4 py-3 text-right">Day P&L</th>
-                                <th class="px-4 py-3 text-center">Limit Status</th>
-                                <th class="px-4 py-3 text-center">W / L / BE</th>
-                                <th class="px-4 py-3 text-center">Adherence</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tradeDailyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
-                    </table>
-                </div>
-
-                <!-- 3. Monthly Calendar View -->
-                <div id="tradeCalendarWrap" class="hidden p-4 sm:p-5 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                        </button>
-                        <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white"></h3>
-                        <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400">
-                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-                    </div>
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
-                    <div id="calendarDayDetail" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4"></div>
-                </div>
-
-                <!-- 4. All Learnings Hub View -->
-                <div id="tradeLearningsWrap" class="hidden p-4 sm:p-5 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
-                                All Trading Learnings & Key Notes
-                            </h3>
-                            <p id="learningsCountLabel" class="text-xs text-slate-500 dark:text-slate-400">0 learning points collected</p>
-                        </div>
-                        <div class="relative">
-                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="learningsSearchInput" oninput="renderLearningsHub()" placeholder="Search learnings..."
-                                class="w-full sm:w-56 pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                    </div>
-                    <div id="learningsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1"></div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -814,7 +770,9 @@
         let trades = [];
         let maxTradesPerDay = 3;
         let dailyNotes = {};
-        let traderViewMode = 'entries';
+        let traderViewMode = 'calendar';
+        let selectedDate = null;
+        let timeTouched = false;
         let traderOutcomeChart = null;
         let equityCurveChart = null;
         let tradesPerDayChart = null;
@@ -870,10 +828,10 @@
             renderDate();
             setupEventListeners();
             renderAll();
-            document.getElementById('tradeDateInput').value = todayISO();
-            document.getElementById('tradeTimeInput').value = getCurrentTimeHHMM();
-            document.getElementById('tradeInstrumentInput').value = 'NIFTY';
-            autoPopulateTradeCount();
+            resetTradeForm();
+            document.getElementById('tradeForm').addEventListener('input', () => { formDirty = true; updateCalc(); });
+            document.addEventListener('visibilitychange', refreshAutoTime);
+            setInterval(refreshAutoTime, 30000);
 
             // Resume timer if it was running, counting the time the app was closed
             if (state.activeTaskId && state.timerRunning) {
@@ -1090,7 +1048,7 @@
             const inactive = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
             document.getElementById('tabBtnTasks').className = isTrader ? inactive : active;
             document.getElementById('tabBtnTrader').className = isTrader ? active : inactive;
-            if (isTrader) renderTraderAll(); else renderAll();
+            if (isTrader) { refreshAutoTime(); renderTraderAll(); } else renderAll();
         }
 
         // --- Bill Status Helper ---
@@ -1555,99 +1513,161 @@
             return isNaN(n) ? 0 : n;
         }
 
-        function autoPopulateTradeCount() {
-            const editId = document.getElementById('tradeEditId').value;
-            if (editId) return; // Don't overwrite when editing an existing entry
-            const selectedDate = document.getElementById('tradeDateInput').value || todayISO();
-            const existingEntries = trades.filter(t => t.date === selectedDate).length;
-            const nextVal = existingEntries + 1;
-            document.getElementById('tradeCountInput').value = String(nextVal);
+        // --- Trade form calculations ---
+        const numVal = id => { const v = document.getElementById(id).value; return v === '' ? null : Number(v); };
+        const round2 = n => Math.round(n * 100) / 100;
+        const has = v => v !== null && v !== undefined && v !== '';
+        const isTrade = t => t.entryType !== 'No Trade';
+
+        // SL below entry = bought position, SL above entry = sold position.
+        // This also works for option buying, where a "Short" view still profits when the premium rises.
+        function calcTrade(entry, sl, exit, direction) {
+            const out = { slPoints: null, resultR: null, points: null };
+            const side = has(entry) && has(sl) && entry !== sl ? (sl < entry ? 1 : -1) : (direction === 'Short' ? -1 : 1);
+            if (has(entry) && has(exit)) out.points = round2((exit - entry) * side);
+            if (!has(entry) || !has(sl) || entry === sl) return out;
+            out.slPoints = round2(Math.abs(entry - sl));
+            if (has(exit)) out.resultR = round2((exit - entry) * side / out.slPoints);
+            return out;
+        }
+        function readCalc() {
+            return calcTrade(numVal('tradeEntryPriceInput'), numVal('tradeSlInput'), numVal('tradeExitPriceInput'), document.getElementById('tradeDirectionInput').value);
+        }
+        const LOT_SIZES = { NIFTY: 65, SENSEX: 20 };
+        function lotSize(name) {
+            const key = Object.keys(LOT_SIZES).find(k => new RegExp(`^${k}($|[ \\d])`).test(String(name).trim().toUpperCase()));
+            return key ? LOT_SIZES[key] : null;
+        }
+        // Ratio for display. Entries typed before prices were recorded keep their old text.
+        const rrText = t => has(t.resultR) ? `1 : ${t.resultR}` : (!has(t.entryPrice) && t.rr) || '';
+        function updatePnl(c) {
+            const size = lotSize(document.getElementById('tradeInstrumentInput').value);
+            const lots = numVal('tradeLotsInput') || 1;
+            const box = document.getElementById('tradePnlInput');
+            const isAuto = size !== null && has(c.points);
+            if (isAuto) box.value = round2(c.points * lots * size);
+            else if (box.readOnly) box.value = '';
+            box.readOnly = isAuto;
+            document.getElementById('tradeQtyNote').textContent = size ? `${lots} × ${size} = ${lots * size} qty` : 'Unknown lot size: type P&L yourself';
+            const noTrade = document.getElementById('tradeEntryTypeInput').value === 'No Trade';
+            document.getElementById('tradePnlLabel').textContent = (noTrade ? 'No-trade P&L ₹' : 'P&L ₹') + (isAuto ? ' (auto)' : '');
+        }
+        function updateCalc() {
+            const c = readCalc();
+            updatePnl(c);
+            document.getElementById('tradeSlPointsOut').textContent = c.slPoints ?? '–';
+            document.getElementById('tradeResultROut').textContent = has(c.resultR) ? `1 : ${c.resultR}` : '–';
+        }
+        function refreshAutoTime() {
+            if (!timeTouched && !document.getElementById('tradeEditId').value) document.getElementById('tradeTimeInput').value = getCurrentTimeHHMM();
+        }
+        let formDirty = false;
+        const okToDiscard = () => !formDirty || confirm('Discard unsaved changes in the form?');
+        function newTradeEntry() {
+            if (!okToDiscard()) return;
+            resetTradeForm();
+            document.getElementById('tradeForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function addTradeOn(dateStr) {
+            if (!okToDiscard()) return;
+            resetTradeForm();
+            document.getElementById('tradeDateInput').value = dateStr;
+            document.getElementById('tradeForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function saveTradeEntry() {
-            const editId = document.getElementById('tradeEditId').value;
-            const rawTime = document.getElementById('tradeTimeInput').value.trim();
-            const entryType = document.getElementById('tradeEntryTypeInput').value || 'Trade';
-            const rawCount = parseInt(document.getElementById('tradeCountInput').value, 10);
+            const val = id => document.getElementById(id).value.trim();
+            const editId = val('tradeEditId');
+            const old = trades.find(t => t.id === editId) || {};
+            const entryType = val('tradeEntryTypeInput');
+            const c = readCalc();
+            const strategies = [...document.querySelectorAll('input[name="tradeStrategy"]:checked')].map(x => x.value);
+            let outcome = val('tradeOutcomeInput');
+            if (!outcome && entryType === 'Trade' && has(c.points)) outcome = c.points > 0 ? 'Win' : c.points < 0 ? 'Loss' : 'Breakeven';
             const entry = {
+                ...old,
                 id: editId || 'tr_' + Date.now(),
-                date: document.getElementById('tradeDateInput').value || todayISO(),
-                time: rawTime || getCurrentTimeHHMM(),
+                date: val('tradeDateInput') || todayISO(),
+                time: val('tradeTimeInput') || getCurrentTimeHHMM(),
                 entryType,
-                instrument: document.getElementById('tradeInstrumentInput').value.trim() || 'NIFTY',
-                direction: document.getElementById('tradeDirectionInput').value || 'Long',
-                strategy: document.getElementById('tradeStrategyInput').value.trim(),
-                count: entryType === 'No Trade' ? 0 : Math.max(1, isNaN(rawCount) ? 1 : rawCount),
-                rr: document.getElementById('tradeRRInput').value.trim(),
-                pnl: parseFloat(document.getElementById('tradePnlInput').value) || 0,
+                instrument: val('tradeInstrumentInput').toUpperCase() || 'NIFTY',
+                price: numVal('tradePriceInput'),
+                direction: val('tradeDirectionInput'),
+                strategies,
+                strategy: strategies.join(' + ') || (old.strategies?.length ? '' : old.strategy || ''),
+                entryPrice: numVal('tradeEntryPriceInput'),
+                sl: numVal('tradeSlInput'),
+                slPoints: c.slPoints,
+                exitPrice: numVal('tradeExitPriceInput'),
+                maxValue: numVal('tradeMaxInput'),
+                rr: has(c.resultR) ? `1:${c.resultR}` : (has(old.entryPrice) ? '' : old.rr || ''),
+                resultR: c.resultR,
+                points: c.points,
+                count: entryType === 'No Trade' ? 0 : 1,
+                lots: numVal('tradeLotsInput') || 1,
+                lotSize: lotSize(val('tradeInstrumentInput')),
+                pnl: entryType === 'No Trade' ? 0 : numVal('tradePnlInput') || 0,
+                noTradePnl: entryType === 'No Trade' ? numVal('tradePnlInput') : null,
                 isSetupEntry: document.getElementById('tradeSetupEntryInput').checked,
                 isSetupExit: document.getElementById('tradeSetupExitInput').checked,
-                outcome: document.getElementById('tradeOutcomeInput').value || '',
-                emotion: document.getElementById('tradeEmotionInput').value || 'Calm',
-                learning: document.getElementById('tradeLearningInput').value.trim()
+                outcome,
+                emotion: val('tradeEmotionInput'),
+                learning: val('tradeLearningInput')
             };
-
-            if (!entry.instrument) return;
-
-            if (editId) {
-                const idx = trades.findIndex(t => t.id === editId);
-                if (idx !== -1) trades[idx] = entry;
-                showToast('Trade entry updated!');
-            } else {
-                trades.unshift(entry);
-                showToast('Trade entry logged!');
-            }
-
+            const idx = trades.findIndex(t => t.id === editId);
+            if (idx !== -1) trades[idx] = entry; else trades.unshift(entry);
+            selectedDate = entry.date;
+            [calYear, calMonth] = entry.date.split('-').map((n, i) => Number(n) - i);
             saveTrades();
-            resetTradeForm();
+            showToast(idx !== -1 ? 'Entry updated!' : 'Entry saved!');
+            document.getElementById('tradeEditId').value = entry.id;
+            document.getElementById('tradeTimeInput').value = entry.time;
+            document.getElementById('tradeFormHeading').textContent = 'Edit Trade Entry';
+            formDirty = false;
             renderTraderAll();
+            if (!document.getElementById('calendarDayDetail').classList.contains('hidden')) showCalendarDayDetail(entry.date);
         }
+
+        const FORM_FIELDS = { tradeDateInput: 'date', tradeTimeInput: 'time', tradeEntryTypeInput: 'entryType', tradeInstrumentInput: 'instrument', tradePriceInput: 'price', tradeDirectionInput: 'direction', tradeEntryPriceInput: 'entryPrice', tradeSlInput: 'sl', tradeExitPriceInput: 'exitPrice', tradeMaxInput: 'maxValue', tradeLotsInput: 'lots', tradeOutcomeInput: 'outcome', tradeEmotionInput: 'emotion', tradeLearningInput: 'learning' };
 
         function editTradeEntry(id) {
             const t = trades.find(item => item.id === id);
-            if (!t) return;
+            if (!t || !okToDiscard()) return;
+            resetTradeForm();
             document.getElementById('tradeEditId').value = t.id;
-            document.getElementById('tradeDateInput').value = t.date;
-            document.getElementById('tradeTimeInput').value = t.time || getCurrentTimeHHMM();
-            document.getElementById('tradeEntryTypeInput').value = t.entryType || 'Trade';
-            document.getElementById('tradeInstrumentInput').value = t.instrument || 'NIFTY';
-            document.getElementById('tradeDirectionInput').value = t.direction || 'Long';
-            document.getElementById('tradeStrategyInput').value = t.strategy || '';
-            document.getElementById('tradeCountInput').value = t.count;
-            document.getElementById('tradeRRInput').value = t.rr;
-            document.getElementById('tradePnlInput').value = t.pnl ?? '';
-            document.getElementById('tradeOutcomeInput').value = t.outcome;
-            document.getElementById('tradeEmotionInput').value = t.emotion || 'Calm';
+            const defaults = { lots: 1, entryType: 'Trade', direction: 'Long', emotion: 'Calm' };
+            Object.entries(FORM_FIELDS).forEach(([el, key]) => { document.getElementById(el).value = t[key] ?? defaults[key] ?? ''; });
+            document.querySelectorAll('input[name="tradeStrategy"]').forEach(x => { x.checked = (t.strategies || []).includes(x.value); });
             document.getElementById('tradeSetupEntryInput').checked = t.isSetupEntry;
             document.getElementById('tradeSetupExitInput').checked = t.isSetupExit;
-            document.getElementById('tradeLearningInput').value = t.learning || '';
-
-            document.getElementById('tradeFormHeading').innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-amber-500"></i> Edit Trade Entry`;
-            document.getElementById('tradeSubmitBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Update Entry</span>`;
-            document.getElementById('cancelEditTradeBtn').classList.remove('hidden');
-            lucide.createIcons();
-            document.getElementById('tradeForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('tradePnlInput').readOnly = false;
+            document.getElementById('tradePnlInput').value = (isTrade(t) ? t.pnl : t.noTradePnl) ?? '';
+            updateCalc();
+            // an outcome that matches the exit stays automatic, so a new exit price updates it
+            const pts = readCalc().points;
+            if (has(pts) && t.outcome === (pts > 0 ? 'Win' : pts < 0 ? 'Loss' : 'Breakeven')) document.getElementById('tradeOutcomeInput').value = '';
+            document.getElementById('tradeFormHeading').textContent = 'Edit Trade Entry';
+            
+            document.getElementById('tradeForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function resetTradeForm() {
+            formDirty = false;
             document.getElementById('tradeForm').reset();
+            document.getElementById('tradePnlInput').readOnly = false;
             document.getElementById('tradeEditId').value = '';
             document.getElementById('tradeDateInput').value = todayISO();
-            document.getElementById('tradeTimeInput').value = getCurrentTimeHHMM();
-            document.getElementById('tradeEntryTypeInput').value = 'Trade';
             document.getElementById('tradeInstrumentInput').value = 'NIFTY';
-            autoPopulateTradeCount();
-            document.getElementById('tradeRRInput').value = '';
-            document.getElementById('tradeOutcomeInput').value = '';
-            document.getElementById('tradeSetupEntryInput').checked = true;
-            document.getElementById('tradeSetupExitInput').checked = false;
-            document.getElementById('tradeFormHeading').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-indigo-500"></i> Log New Trade Entry`;
-            document.getElementById('tradeSubmitBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Save Trade Entry</span>`;
+            timeTouched = false;
+            refreshAutoTime();
+            updateCalc();
+            document.getElementById('tradeFormHeading').textContent = 'Log New Trade Entry';
+            
             document.getElementById('cancelEditTradeBtn').classList.add('hidden');
-            lucide.createIcons();
         }
 
         function deleteTradeEntry(id) {
+            if (document.getElementById('tradeEditId').value === id) resetTradeForm();
             trades = trades.filter(x => x.id !== id);
             saveTrades(); showToast('Trade deleted'); renderTraderAll();
         }
@@ -1657,13 +1677,17 @@
             trades.forEach(t => {
                 const d = t.date || 'Unknown';
                 if (!map[d]) map[d] = { date: d, totalTrades: 0, entries: 0, pnl: 0, wins: 0, losses: 0, be: 0, followed: 0, items: [] };
-                map[d].totalTrades += (t.entryType === 'No Trade' ? 0 : parseInt(t.count, 10) || 1);
-                map[d].entries += 1;
                 map[d].pnl += Number(t.pnl) || 0;
-                if (t.outcome === 'Win') map[d].wins += 1;
-                else if (t.outcome === 'Loss') map[d].losses += 1;
-                else map[d].be += 1;
-                if (t.isSetupEntry && t.isSetupExit) map[d].followed += 1;
+                map[d].points = round2((map[d].points || 0) + (isTrade(t) ? t.points || 0 : 0));
+                map[d].r = round2((map[d].r || 0) + (isTrade(t) ? t.resultR || 0 : 0));
+                if (isTrade(t)) {
+                    map[d].totalTrades += 1;
+                    map[d].entries += 1;
+                    if (t.outcome === 'Win') map[d].wins += 1;
+                    else if (t.outcome === 'Loss') map[d].losses += 1;
+                    else if (t.outcome === 'Breakeven') map[d].be += 1;
+                    if (t.isSetupEntry && t.isSetupExit) map[d].followed += 1;
+                }
                 map[d].items.push(t);
             });
             return Object.values(map).sort((a, b) => a.date.localeCompare(b.date));
@@ -1671,7 +1695,7 @@
 
         function setTraderViewMode(mode) {
             traderViewMode = mode;
-            ['entries', 'daily', 'calendar', 'learnings'].forEach(m => {
+            ['entries', 'daily', 'calendar', 'learnings', 'analysis'].forEach(m => {
                 const btn = document.getElementById(`traderView${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
                 if (!btn) return;
                 btn.className = m === mode
@@ -1686,7 +1710,9 @@
             if (mode === 'entries') renderTradeTable();
             if (mode === 'daily') renderDailySummaryTable();
             if (mode === 'calendar') renderCalendarView();
+            document.getElementById('tradeAnalysisWrap').classList.toggle('hidden', mode !== 'analysis');
             if (mode === 'learnings') renderLearningsHub();
+            if (mode === 'analysis') renderAnalysis();
             lucide.createIcons();
         }
 
@@ -1711,11 +1737,12 @@
         }
 
         function renderTraderStats() {
-            const totalEntries = trades.length;
-            const totalTrades = trades.reduce((s, t) => s + ((t.entryType === 'No Trade' ? 0 : parseInt(t.count, 10) || 1)), 0);
+            const taken = trades.filter(isTrade);
+            const totalEntries = taken.length;
+            const totalTrades = taken.length;
             const netPnl = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-            const winTrades = trades.filter(t => t.outcome === 'Win');
-            const lossTrades = trades.filter(t => t.outcome === 'Loss');
+            const winTrades = taken.filter(t => t.outcome === 'Win');
+            const lossTrades = taken.filter(t => t.outcome === 'Loss');
             const winRate = totalEntries ? Math.round((winTrades.length / totalEntries) * 100) : 0;
 
             const grossWin = trades.filter(t => (Number(t.pnl) || 0) > 0).reduce((s, t) => s + Number(t.pnl), 0);
@@ -1724,9 +1751,9 @@
             const avgWin = winTrades.length ? Math.round(winTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0) / winTrades.length) : 0;
             const avgLoss = lossTrades.length ? Math.round(Math.abs(lossTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0)) / lossTrades.length) : 0;
 
-            const rrs = trades.map(t => parseRRValue(t.rr)).filter(v => v > 0);
+            const rrs = taken.map(t => has(t.resultR) ? t.resultR : has(t.entryPrice) ? null : parseRRValue(t.rr) || null).filter(v => v !== null);
             const avgRR = rrs.length ? (rrs.reduce((a, b) => a + b, 0) / rrs.length).toFixed(1) : '0.0';
-            const followed = trades.filter(t => t.isSetupEntry && t.isSetupExit).length;
+            const followed = taken.filter(t => t.isSetupEntry && t.isSetupExit).length;
             const adherence = totalEntries ? Math.round((followed / totalEntries) * 100) : 0;
 
             const daily = getDailyAggregates();
@@ -1736,7 +1763,8 @@
             const pnlEl = document.getElementById('traderStatNetPnl');
             pnlEl.textContent = formatINR(netPnl);
             pnlEl.className = `text-xl sm:text-2xl font-extrabold mt-1 ${netPnl > 0 ? 'text-emerald-600 dark:text-emerald-400' : netPnl < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`;
-            document.getElementById('traderStatTotalTrades').textContent = `${totalTrades} total trades`;
+            const missed = trades.filter(t => !isTrade(t)).reduce((s, t) => s + (Number(t.noTradePnl) || 0), 0);
+            document.getElementById('traderStatTotalTrades').textContent = `${totalTrades} total trades` + (missed ? ` • No-trade: ${formatINR(missed)}` : '');
             document.getElementById('traderStatWinRate').textContent = `${winRate}%`;
             document.getElementById('traderStatWinRateBar').style.width = `${winRate}%`;
             document.getElementById('traderStatPF').textContent = pf;
@@ -1789,9 +1817,9 @@
                             </div>
                             <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t.date || '')}${t.time ? ' • ' + escapeHtml(t.time) : ''}</div>
                         </td>
-                        <td class="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(t.direction || 'Long')} / ${t.count}</td>
-                        <td class="px-4 py-3 text-center font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(t.rr || '1:1')}</td>
-                        <td class="px-4 py-3 text-right font-bold ${Number(t.pnl) > 0 ? 'text-emerald-600' : Number(t.pnl) < 0 ? 'text-rose-600' : ''}">${formatINR(t.pnl)}</td>
+                        <td class="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(t.direction || 'Long')}</td>
+                        <td class="px-4 py-3 text-center font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(rrText(t) || '–')}</td>
+                        <td class="px-4 py-3 text-right font-bold ${Number(t.pnl) > 0 ? 'text-emerald-600' : Number(t.pnl) < 0 ? 'text-rose-600' : ''}">${isTrade(t) ? formatINR(t.pnl) : has(t.noTradePnl) ? '<span class="text-slate-400 font-medium">No trade: ' + formatINR(t.noTradePnl) + '</span>' : '–'}</td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.isSetupEntry ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'}">${t.isSetupEntry ? 'Yes' : 'No'}</span>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.isSetupExit ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'}">${t.isSetupExit ? 'Yes' : 'No'}</span>
@@ -1917,17 +1945,19 @@
                 const d = dailyMap[dateStr];
                 const note = dailyNotes[dateStr];
                 const hasNote = note && (note.keyNotes || note.learningOutcome);
-                const bgCls = !d ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700'
-                    : d.pnl > 0 ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 cursor-pointer'
-                    : d.pnl < 0 ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 cursor-pointer'
-                    : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 cursor-pointer';
+                const score = d ? (d.pnl || d.r) : 0;
+                const bgCls = score > 0 ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800'
+                    : score < 0 ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800'
+                    : d ? 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'
+                    : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800';
+                const ring = dateStr === selectedDate ? 'ring-2 ring-indigo-500' : dateStr === todayISO() ? 'ring-1 ring-indigo-300' : '';
                 html += `
-                    <div onclick="showCalendarDayDetail('${dateStr}')" class="h-20 p-1.5 rounded-xl border ${bgCls} flex flex-col justify-between transition hover:shadow-sm">
+                    <div onclick="showCalendarDayDetail('${dateStr}')" class="h-20 min-w-0 overflow-hidden p-1 sm:p-1.5 rounded-xl border cursor-pointer ${bgCls} ${ring} flex flex-col justify-between transition hover:shadow-sm">
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">${day}</span>
                             ${hasNote ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-600 dark:text-indigo-300" title="Has key notes / learning"><i data-lucide="sticky-note" class="w-2.5 h-2.5"></i></span>` : ''}
                         </div>
-                        ${d ? `<div class="text-right leading-tight"><div class="text-[10px] font-extrabold ${d.pnl > 0 ? 'text-emerald-700 dark:text-emerald-300' : d.pnl < 0 ? 'text-rose-700 dark:text-rose-300' : ''}">${formatINR(d.pnl)}</div><div class="text-[10px] text-slate-500">${d.totalTrades} tr</div></div>` : `<div class="text-[9px] text-slate-400 text-right">${hasNote ? 'Note' : ''}</div>`}
+                        ${d ? `<div class="text-right leading-tight text-[9px] sm:text-[11px]"><div class="font-extrabold">${d.r ? d.r + 'R' : ''}</div><div>${d.pnl ? new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(d.pnl) : ''}</div><div class="text-slate-500">${d.totalTrades} tr</div></div>` : `<div class="text-[9px] text-slate-400 text-right">${hasNote ? 'Note' : ''}</div>`}
                     </div>`;
             }
             document.getElementById('calendarGrid').innerHTML = html;
@@ -1936,6 +1966,8 @@
 
         function showCalendarDayDetail(dateStr) {
             const box = document.getElementById('calendarDayDetail');
+            selectedDate = dateStr;
+            renderCalendarView();
             const dayTrades = trades.filter(t => t.date === dateStr);
             const note = dailyNotes[dateStr] || { keyNotes: '', learningOutcome: '' };
             const hasNote = Boolean(note.keyNotes || note.learningOutcome);
@@ -1949,14 +1981,28 @@
                     <button onclick="document.getElementById('calendarDayDetail').classList.add('hidden')" class="text-xs font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Close</button>
                 </div>
 
-                ${dayTrades.length ? `
+                <button onclick="addTradeOn('${dateStr}')" class="w-full mb-3 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Add entry for this date</button>
                 <div class="space-y-2 mb-4">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Trades (${dayTrades.length})</div>
-                    ${dayTrades.map(t => `<div class="flex justify-between items-center text-xs bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                        <div><strong>${escapeHtml(t.instrument)}</strong> (${t.time || 'No time'}) • ${t.direction || 'Long'} • ${escapeHtml(t.rr)}</div>
-                        <div class="font-bold ${(Number(t.pnl)||0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(t.pnl)}</div>
-                    </div>`).join('')}
-                </div>` : `<p class="text-xs text-slate-500 dark:text-slate-400 mb-4">No trades logged on this date. You can still record market observations and learning notes below.</p>`}
+                    ${dayTrades.map(t => {
+                        const info = [
+                            ['Price at', t.price], ['Lots', t.lots], ['Strategy', t.strategy],
+                            ['Entry', t.entryPrice], ['SL', t.sl], ['SL pts', t.slPoints], ['Exit', t.exitPrice], ['Max', t.maxValue],
+                            ['R:R', rrText(t)], ['Setup entry', t.isSetupEntry ? 'Yes' : 'No'], ['Setup exit', t.isSetupExit ? 'Yes' : 'No'],
+                            ['P&L', isTrade(t) && has(t.exitPrice) || t.pnl ? formatINR(t.pnl) : ''], ['No-trade P&L', has(t.noTradePnl) ? formatINR(t.noTradePnl) : ''], ['Outcome', t.outcome]
+                        ].filter(([, v]) => has(v));
+                        return `<div class="text-xs bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <div class="flex justify-between gap-2 mb-2">
+                                <strong>${escapeHtml(t.time || '')} ${escapeHtml(t.instrument)} • ${escapeHtml(t.direction || 'Long')} • ${escapeHtml(t.entryType || 'Trade')}</strong>
+                                <span class="whitespace-nowrap">
+                                    <button onclick="editTradeEntry('${escapeHtml(t.id)}')" class="font-semibold text-indigo-600 mr-2">Edit</button>
+                                    <button onclick="if (confirm('Delete this entry?')) { deleteTradeEntry('${escapeHtml(t.id)}'); showCalendarDayDetail('${dateStr}'); }" class="font-semibold text-rose-600">Delete</button>
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1">${info.map(([k, v]) => `<div><span class="text-slate-400">${k}:</span> ${escapeHtml(String(v))}</div>`).join('')}</div>
+                            ${t.learning ? `<p class="mt-2 whitespace-pre-line">${escapeHtml(t.learning)}</p>` : ''}
+                        </div>`;
+                    }).join('') || '<p class="text-xs text-slate-500">No entries on this date yet.</p>'}
+                </div>
 
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-3">
                     <div class="flex items-center justify-between">
@@ -2188,11 +2234,75 @@
             `).join('');
         }
 
+        // --- Which strategy and which weekday pays ---
+        function summarise(list) {
+            const rs = list.map(t => t.resultR).filter(has);
+            const pnl = round2(list.reduce((s, t) => s + (Number(t.pnl) || 0), 0));
+            return {
+                n: list.length,
+                win: Math.round(list.filter(t => t.outcome === 'Win').length / list.length * 100) || 0,
+                pnl,
+                avg: list.length ? Math.round(pnl / list.length) : 0,
+                r: rs.length ? round2(rs.reduce((a, b) => a + b, 0) / rs.length) : null
+            };
+        }
+        function groupBy(list, keysOf) {
+            const map = {};
+            list.forEach(t => keysOf(t).forEach(k => (map[k] = map[k] || []).push(t)));
+            return Object.entries(map).map(([name, items]) => ({ name, items, ...summarise(items) })).sort((a, b) => b.pnl - a.pnl);
+        }
+        const comboOf = t => (t.strategies?.length ? [...t.strategies].sort().join(' + ') : t.strategy) || 'No strategy ticked';
+        const money = n => `<span class="font-bold ${n > 0 ? 'text-emerald-600' : n < 0 ? 'text-rose-600' : ''}">${formatINR(n)}</span>`;
+
+        function analysisTable(title, first, rows, extraHead = '', extraCell = () => '') {
+            const th = x => `<th class="px-2 py-2 text-right whitespace-nowrap">${x}</th>`;
+            const td = x => `<td class="px-2 py-2 text-right whitespace-nowrap">${x}</td>`;
+            return `<div><h3 class="text-sm font-bold mb-2">${title}</h3><div class="overflow-x-auto"><table class="w-full text-xs">
+                <thead><tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500"><th class="px-2 py-2 text-left">${first}</th>${['Trades', 'Win %', 'Total P&L', 'Avg P&L', 'Avg R:R'].map(th).join('')}${extraHead}</tr></thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map(x => `<tr><td class="px-2 py-2 font-semibold">${escapeHtml(x.name)}</td>
+                    ${td(x.n)}${td(x.n ? x.win + '%' : '–')}${td(x.n ? money(x.pnl) : '–')}${td(x.n ? money(x.avg) : '–')}${td(has(x.r) ? '1 : ' + x.r : '–')}${extraCell(x)}</tr>`).join('')}</tbody>
+            </table></div></div>`;
+        }
+
+        function renderAnalysis() {
+            const box = document.getElementById('tradeAnalysisWrap');
+            // only finished trades: No Trade entries and open positions have no return yet
+            const done = trades.filter(t => isTrade(t) && (has(t.exitPrice) || t.outcome || Number(t.pnl)));
+            if (!done.length) return box.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Save trades with an exit price to see the analysis.</p>';
+
+            const combos = groupBy(done, t => [comboOf(t)]);
+            const singles = groupBy(done, t => t.strategies || []);
+            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const dayOf = t => { const [y, m, d] = t.date.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+            const days = [1, 2, 3, 4, 5, 6, 0].map(i => {
+                const items = done.filter(t => dayOf(t) === i);
+                return { name: dayNames[i], i, items, ...summarise(items) };
+            }).filter(d => d.n || (d.i >= 1 && d.i <= 5));
+            const best = combos[0];
+            const bestDay = days.filter(d => d.n).sort((a, b) => b.pnl - a.pnl)[0];
+            const card = (label, x) => `<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40">
+                <div class="text-[11px] uppercase font-semibold text-slate-500">${x.pnl > 0 ? 'Best ' + label : 'Least loss: ' + label}</div>
+                <div class="text-sm font-extrabold">${escapeHtml(x.name)}</div>
+                <div class="text-xs">${money(x.pnl)} from ${x.n} trade${x.n === 1 ? '' : 's'}</div></div>`;
+
+            box.innerHTML =
+                `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('combination', best)}${card('day', bestDay)}</div>`
+                + (done.length < 30 ? `<p class="text-xs text-amber-600">Only ${done.length} finished trade${done.length === 1 ? '' : 's'} so far. Treat these rankings as early hints.</p>` : '')
+                + analysisTable('Strategy combinations (exact ticks)', 'Combination', combos)
+                + (singles.length ? analysisTable('Each strategy (in any combination)', 'Strategy', singles) : '')
+                + analysisTable('Day wise', 'Day', days, '<th class="px-2 py-2 text-left">Best combination that day</th>',
+                    d => `<td class="px-2 py-2 whitespace-nowrap">${d.n ? escapeHtml(groupBy(d.items, t => [comboOf(t)])[0].name) : '–'}</td>`);
+        }
+
         function exportTradesCSV() {
             if (!trades.length) return showToast('No trades to export');
-            const headers = ['Date', 'Time', 'Instrument', 'Direction', 'Strategy', 'No. Trades', 'R:R', 'P&L (INR)', 'Setup Entry', 'Setup Exit', 'Outcome', 'Emotion', 'Learning'];
-            const rows = trades.map(t => [t.date, t.time || '', t.instrument, t.direction || '', t.strategy || '', t.count, t.rr, t.pnl || 0, t.isSetupEntry, t.isSetupExit, t.outcome, t.emotion || '', `"${String(t.learning || '').replace(/"/g, '""')}"`]);
-            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const cols = [['Date','date'],['Time','time'],['Trade or Not','entryType'],['Instrument','instrument'],['Price At','price'],['Direction','direction'],['Lots','lots'],['Lot Size','lotSize'],['Strategy','strategy'],['Entry','entryPrice'],['SL','sl'],['SL Points','slPoints'],['Exit','exitPrice'],['Max Value','maxValue'],['Risk:Reward','rr'],['P&L (INR)','pnl'],['No-Trade P&L (INR)','noTradePnl'],['Setup Entry','isSetupEntry'],['Setup Exit','isSetupExit'],['Outcome','outcome'],['Mindset','emotion'],['Learning','learning']];
+            const cell = v => {
+                let s = String(v ?? '');
+                if (typeof v === 'string' && /^[=+\-@]/.test(s)) s = "'" + s; // stop spreadsheets running it as a formula
+                return `"${s.replace(/"/g, '""')}"`;
+            };
+            const csv = [cols.map(c => cell(c[0])).join(','), ...trades.map(t => cols.map(c => cell(t[c[1]])).join(','))].join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
